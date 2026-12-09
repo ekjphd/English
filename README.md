@@ -15,7 +15,7 @@ Some screens reveal books one at a time; each press of next adds the next one.
 
 ## Table display (auto-playing)
 
-[ekjphd.com/English/auto](https://ekjphd.com/English/auto/) plays the same screens on its own and loops, with no presenter. Press F once for fullscreen. It skips the Questions screen. Each reveal holds 5 seconds and each finished screen holds 12 seconds, or the number of seconds in that screen's `data-dwell`. Keys and clicks still work; the timer restarts after each one.
+[ekjphd.com/English/auto](https://ekjphd.com/English/auto/) plays the same screens on its own and loops, with no presenter. Press F once for fullscreen. It skips the Questions screen. Each screen pans in slowly for 3 seconds, adds any books one every 3 seconds, holds 4 seconds, then turns like a book page to the next. Keys and clicks still work; the timer restarts after each one.
 
 ## Files
 

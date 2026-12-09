@@ -90,18 +90,29 @@
   go((parseInt(location.hash.slice(1), 10) || 1) - 1);
 
   // Auto mode (ekjphd.com/English/auto, or ?auto): plays on its own and loops, for a table display.
-  // Each reveal step holds STEP seconds; a finished screen holds data-dwell seconds (default DWELL).
-  // Screens with data-auto="skip" are left out. Keys and clicks still work and restart the timer.
+  // Each screen pans in for PAN seconds, adds its reveals every STEP seconds, holds HOLD seconds,
+  // then turns like a book page to the next. Screens with data-auto="skip" are left out.
+  // Keys and clicks still work; the timer restarts after each one.
   const AUTO = window.DECK_AUTO || /[?&]auto\b/.test(location.search);
   if (AUTO) {
-    const STEP = 5, DWELL = 12;
+    const PAN = 3, STEP = 3, HOLD = 4, TURN = 1.2;
     document.body.classList.add('auto');
     const playable = (n) => screens[n].dataset.auto !== 'skip';
     let timer = null;
+    const panIn = () => {
+      const s = screens[i];
+      s.classList.remove('pan');
+      void s.offsetWidth; // restart the animation
+      s.classList.add('pan');
+    };
     const nextScreen = () => {
+      const old = screens[i];
       let n = i;
       do { n = (n + 1) % N; } while (!playable(n) && n !== i);
+      old.classList.add('turning');
+      setTimeout(() => old.classList.remove('turning'), TURN * 1000 + 100);
       go(n, 0);
+      panIn();
     };
     const tick = () => {
       if (st < steps[i].length) go(i, st + 1);
@@ -110,12 +121,15 @@
     };
     const schedule = () => {
       clearTimeout(timer);
-      const done = st >= steps[i].length;
-      const secs = done ? Number(screens[i].dataset.dwell) || DWELL : STEP;
+      const len = steps[i].length;
+      let secs;
+      if (st < len) secs = st === 0 ? PAN : STEP;
+      else secs = len === 0 ? PAN + HOLD : HOLD;
       timer = setTimeout(tick, secs * 1000);
     };
     ['keydown', 'click', 'touchend'].forEach((t) => document.addEventListener(t, () => setTimeout(schedule, 0)));
-    if (!playable(i)) nextScreen();
+    if (!playable(i)) go((i + 1) % N, 0);
+    panIn();
     schedule();
   }
 })();

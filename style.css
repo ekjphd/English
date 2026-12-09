@@ -367,5 +367,42 @@ p { margin: 0; font-size: var(--body); line-height: 1.28; }
   .screen, .reveal { transition: none !important; transform: none !important; }
 }
 
-/* Auto mode: no pointer over the display */
+
+/* ---------- Auto mode (table display) ---------- */
 body.auto, body.auto * { cursor: none; }
+body.auto #deck { overflow: hidden; perspective: calc(2600 * var(--u)); }
+body.auto .screen { background: var(--paper); transition: none; }
+/* Slow pan: start close in, ease out to the full screen. */
+body.auto .screen.pan { animation: pan 3s cubic-bezier(0.25, 0.1, 0.25, 1) both; }
+@keyframes pan {
+  from { transform: scale(1.14) translate(-3%, 2%); }
+  to { transform: none; }
+}
+/* Page turn: the old screen swings away from its left edge like a book page. */
+body.auto .screen.turning {
+  opacity: 1;
+  visibility: visible;
+  z-index: 2;
+  transform-origin: left center;
+  animation: turn 1.2s cubic-bezier(0.55, 0, 0.75, 0.4) forwards;
+  box-shadow: calc(-10 * var(--u)) 0 calc(40 * var(--u)) rgba(60, 40, 20, 0.35);
+}
+body.auto .screen.turning::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to left, rgba(90, 53, 23, 0.45), rgba(90, 53, 23, 0));
+  animation: shade 1.2s ease-in forwards;
+  pointer-events: none;
+}
+@keyframes turn {
+  from { transform: rotateY(0); }
+  to { transform: rotateY(-100deg); }
+}
+@keyframes shade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.auto .screen.pan, body.auto .screen.turning, body.auto .screen.turning::after { animation: none; }
+}
