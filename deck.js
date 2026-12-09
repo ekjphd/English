@@ -96,41 +96,15 @@
 
   go((parseInt(location.hash.slice(1), 10) || 1) - 1);
 
-  // Auto mode plays on its own and loops, for a table display, as an open book.
-  // The title is on the left page and the first screen on the right. The camera starts on the
-  // title, pans slowly across the spine once, and then stays on the right page: each later
-  // screen is revealed by turning the page. On each page the camera drifts in over the book
-  // (PAN seconds), reveals come every STEP seconds, and the page holds HOLD seconds.
-  // After the last screen the book fades and opens again at the title.
-  // Screens with data-auto="skip" are left out. Space or the on-screen button pauses and resumes.
+  // Auto mode plays on its own and loops, for a table display. Each screen fills the screen
+  // and zooms in slowly while it shows. Reveals come every STEP seconds after the first SHOW
+  // seconds, and the screen holds HOLD seconds before fading to the next. After the last
+  // screen it starts again at the title. Screens with data-auto="skip" are left out.
+  // Space or the on-screen button pauses and resumes.
   if (AUTO) {
-    const PAN = 3, STEP = 3, HOLD = 4, MOVE = 1.6, ACROSS = 3.5, FADE = 0.8;
+    const SHOW = 3, STEP = 3, HOLD = 4;
     document.body.classList.add('auto');
-    const frame = document.getElementById('frame');
     const pages = screens.map((s, n) => n).filter((n) => screens[n].dataset.auto !== 'skip');
-    const spreads = Math.ceil(pages.length / 2);
-
-    // The book: two leaves, plus a turning leaf with a front and a back.
-    const el = (cls, parent) => { const d = document.createElement('div'); d.className = cls; if (parent) parent.appendChild(d); return d; };
-    const book = el('tome');
-    book.id = 'spread';
-    const leftLeaf = el('leaf left', book);
-    const rightLeaf = el('leaf right', book);
-    const flip = el('flip', book);
-    const front = el('face front leaf right', flip);
-    const back = el('face back leaf left', flip);
-    const slot = { left: el('slot', leftLeaf), right: el('slot', rightLeaf), front: el('slot', front), back: el('slot', back) };
-    frame.insertBefore(book, deck);
-
-    const park = (s) => s && deck.appendChild(s);
-    const place = (where, n) => {
-      Array.from(slot[where].children).forEach(park);
-      if (n === undefined) return;
-      const s = screens[n];
-      steps[n].forEach((g) => g.forEach((x) => x.classList.remove('shown')));
-      s.classList.remove('pan');
-      slot[where].appendChild(s);
-    };
 
     // Pausable waits
     let paused = false;
@@ -166,85 +140,26 @@
       if (e.key === ' ' && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); toggle(); }
     });
 
-    // The camera moves over the whole book. At rest it frames one page with a sliver of the
-    // facing page and the spine at the edge (REST), so the book always reads as open. Arriving
-    // on a page, it comes in slightly close (ZOOM) and off to one side, then drifts to rest,
-    // from a different direction on each page.
-    const REST = 50, ZOOM = 1.08;
-    const DRIFTS = [[-60, 35], [70, 0], [0, 40], [60, -35], [-70, 0], [0, -40], [-60, -35], [60, 35]];
-    const EASE_MOVE = 'cubic-bezier(0.45, 0, 0.25, 1)', EASE_DRIFT = 'cubic-bezier(0.25, 0.1, 0.25, 1)';
-    const cam = (side, n, start, dur, ease) => {
-      const base = side ? -(1920 - REST) : -REST;
-      const [dx, dy] = start ? DRIFTS[n % DRIFTS.length] : [0, 0];
-      book.style.transition = (dur ? `transform ${dur}s ${ease || EASE_MOVE}, ` : '') + `opacity ${FADE}s ease`;
-      book.style.transformOrigin = `calc(${side ? 2880 : 960} * var(--u)) 50%`;
-      // Center the page in the screen, whatever its shape.
-      book.style.transform = `translate(calc(${base + dx} * var(--u) + (100vw - 1920 * var(--u)) / 2), calc(${dy} * var(--u) + (100vh - 1080 * var(--u)) / 2)) scale(${start ? ZOOM : 1})`;
-    };
-
-    // Read one page: drift to rest, add its reveals, hold.
-    const readPage = async (n, side) => {
+    // Show one screen: restart its slow zoom, then add its reveals, then hold.
+    const showPage = async (n) => {
+      const s = screens[n];
+      s.classList.remove('zoom');
+      void s.offsetWidth;
+      s.classList.add('zoom');
       go(n, 0);
-      cam(side, n, false, PAN, EASE_DRIFT);
       const len = steps[n].length;
-      if (!len) { await wait(PAN + HOLD); return; }
-      await wait(PAN);
-      for (let s = 1; s <= len; s++) {
-        go(n, s);
-        await wait(s < len ? STEP : HOLD);
+      if (!len) { await wait(SHOW + HOLD); return; }
+      await wait(SHOW);
+      for (let k = 1; k <= len; k++) {
+        go(n, k);
+        await wait(k < len ? STEP : HOLD);
       }
-    };
-
-    // Open the book at its first spread: the title on the left, the first screen on the right.
-    // Starting partway (for testing, like #8): a blank left page and that screen on the right.
-    const openAt = (j) => {
-      place('front'); place('back');
-      place('left', j <= 1 ? pages[0] : undefined);
-      place('right', pages[Math.max(1, j)]);
-    };
-
-    // Turn the right page over to reveal screen n beneath it. The back of the turned page is
-    // blank and lands on the left page. The camera stays on the right page.
-    const turnTo = async (n) => {
-      const cur = slot.right.firstElementChild;
-      slot.front.appendChild(cur);           // the page being turned
-      place('back');                         // its back is blank paper
-      place('right', n);                     // revealed underneath
-      flip.classList.add('on');
-      void flip.offsetWidth;
-      flip.classList.add('turned');
-      cam(1, n, true, MOVE);                 // settle in for the new page
-      await wait(MOVE);
-      place('left');                         // the turned page now covers the left side
-      park(cur);
-      flip.classList.remove('on', 'turned');
     };
 
     const run = async (j) => {
       for (;;) {
-        openAt(j);
-        if (j === 0) {
-          cam(0, pages[0], true, 0);
-          await readPage(pages[0], 0);       // the title, on the left page
-          j = 1;
-          cam(1, pages[1], true, ACROSS);    // the one slow pan, across to the right page
-          await wait(ACROSS);
-        } else cam(1, pages[j], true, 0);
-        for (;;) {
-          await readPage(pages[j], 1);
-          if (j + 1 >= pages.length) break;
-          j += 1;
-          await turnTo(pages[j]);
-        }
-        // End of the book: fade, then open again at the title.
-        book.classList.add('fade');
-        await wait(FADE);
+        for (; j < pages.length; j++) await showPage(pages[j]);
         j = 0;
-        openAt(0);
-        cam(0, pages[0], true, 0);
-        void book.offsetWidth;
-        book.classList.remove('fade');
-        await wait(FADE);
       }
     };
 

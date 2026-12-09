@@ -385,94 +385,21 @@ p { margin: 0; font-size: var(--body); line-height: 1.28; }
 .page:has(.desc.shown) .desc.first { display: none; }
 
 /* ======================================================================
-   Auto mode (table display): an open book, a little worn.
-   The left page holds the title screen; the right page holds the rest.
-   The camera shows one page at a time and pans between them.
+   Auto mode (table display): each screen fills the screen and zooms in
+   slowly, then fades to the next. The page color runs to the screen edges,
+   so there is no border on any screen shape.
    Photos have white borders that stand off the page; cards sit on it.
    ====================================================================== */
-body.auto { background: #E4D6B8; cursor: none; }
+body.auto { background: var(--paper); cursor: none; }
 body.auto * { cursor: none; }
 body.auto.pointer, body.auto.pointer * { cursor: auto; }
 body.auto.pointer #pause { cursor: pointer; }
-
-body.auto {
-  /* Slightly aged paper: warm edges and a few faint spots */
-  --aged:
-    radial-gradient(ellipse 90% 80% at 50% 45%, rgba(150,110,50,0) 55%, rgba(150,110,50,0.16) 100%),
-    radial-gradient(circle at 9% 86%, rgba(160,120,60,0.09) 0, rgba(160,120,60,0) calc(70 * var(--u))),
-    radial-gradient(circle at 78% 12%, rgba(160,120,60,0.07) 0, rgba(160,120,60,0) calc(50 * var(--u))),
-    radial-gradient(circle at 62% 93%, rgba(160,120,60,0.06) 0, rgba(160,120,60,0) calc(40 * var(--u))),
-    #F8F1E1;
-}
-/* The table version fills the whole screen: no side bars. Extra width or height shows more of the book. */
-body.auto #frame { left: 0; top: 0; width: 100vw; height: 100vh; transform: none; overflow: hidden; background: #E4D6B8; }
-
-/* The book: two pages side by side; the camera shows one page at a time. */
-#spread {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: calc(3840 * var(--u));
-  height: calc(1080 * var(--u));
-  perspective: calc(3200 * var(--u));
-  perspective-origin: 50% 50%;
-}
-#spread.fade { opacity: 0; }
-.leaf { position: absolute; top: 0; width: calc(1920 * var(--u)); height: 100%; background: var(--aged); }
-.leaf.left { left: 0; }
-.leaf.right { left: calc(1920 * var(--u)); }
-.slot { position: absolute; left: 0; right: 0; top: calc(86 * var(--u)); bottom: 0; overflow: hidden; }
-.slot .screen { opacity: 1 !important; visibility: visible !important; }
-body.auto #deck { display: none; }
-
-/* The turning page: front is the right page, back is the next left page. It swings on the spine. */
-.flip {
-  position: absolute;
-  top: 0;
-  left: calc(1920 * var(--u));
-  width: calc(1920 * var(--u));
-  height: 100%;
-  z-index: 5;
-  transform-origin: left center;
-  transform-style: preserve-3d;
-  visibility: hidden;
-}
-.flip.on { visibility: visible; }
-.flip.turned { transform: rotateY(-180deg); transition: transform 1.6s cubic-bezier(0.45, 0, 0.25, 1); }
-.flip .face { left: 0; backface-visibility: hidden; }
-.flip .face.back { transform: rotateY(180deg); }
-/* Shade on the turning page as it lifts */
-.flip .face .slot::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.8s ease;
-}
-.flip .face.front .slot::after { background: linear-gradient(to left, rgba(90,53,23,0.35), rgba(90,53,23,0)); }
-.flip .face.back .slot::after { background: linear-gradient(to right, rgba(90,53,23,0.35), rgba(90,53,23,0)); opacity: 1; }
-.flip.turned .face.front .slot::after { opacity: 1; }
-.flip.turned .face.back .slot::after { opacity: 0; transition-delay: 0.8s; }
-
-/* Page edges on the outer sides; a little uneven. No cover border, so the whole page shows. */
-/* No drawn edges or frame: the paper runs to its own edge, with a soft shadow on the table. */
-.leaf::before { content: none; }
-.leaf { box-shadow: 0 0 calc(30 * var(--u)) rgba(70,45,15,0.25); }
-/* The turning page is paper only. */
-.flip .face { clip-path: none; }
-/* The spine: pages curve down into the binding */
-.leaf::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  z-index: 6;
-  width: calc(110 * var(--u));
-  pointer-events: none;
-}
-.leaf.left::after { right: 0; background: linear-gradient(270deg, rgba(60,35,12,0.45), rgba(70,40,15,0.14) 30%, rgba(70,40,15,0)); }
-.leaf.right::after { left: 0; background: linear-gradient(90deg, rgba(60,35,12,0.45), rgba(70,40,15,0.14) 30%, rgba(70,40,15,0)); }
+body.auto #frame { overflow: visible; }
+body.auto .screen { transform-origin: 50% 50%; transition: opacity 1s ease, visibility 0s linear 1s; }
+body.auto .screen.active { transition-delay: 0s; }
+body.auto .screen.zoom { animation: zoomIn 16s ease-out forwards; }
+body.auto.paused .screen.zoom { animation-play-state: paused; }
+@keyframes zoomIn { from { transform: scale(1); } to { transform: scale(1.06); } }
 
 /* The shelf becomes a small header: address and pause button on the right */
 body.auto #bar {
@@ -507,7 +434,6 @@ body.auto .site-url {
 }
 body.auto.paused #pause { background: var(--yellow); color: var(--ink); }
 
-body.auto .screen { background: transparent; transition: none; }
 
 /* Photos: a white border that stands off the page */
 body.auto .photo img {
@@ -552,6 +478,5 @@ body.auto .s-beyond .item.reveal { transform: translateY(calc(-70 * var(--u))) r
 body.auto .s-beyond .item.reveal.shown { transform: rotate(var(--tilt)); }
 
 @media (prefers-reduced-motion: reduce) {
-  .flip.turned { transition: none; }
-  #spread { transition: none !important; }
+  body.auto .screen.zoom { animation: none; }
 }
