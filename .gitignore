@@ -2,3 +2,9 @@
 Undergraduate Programs - UCF English Department.html
 Undergraduate Programs - UCF English Department_files/
 *.3mf
+
+_old-site-backup/
+
+# Unused photos kept locally, never published
+/*.jpg
+/*.png
