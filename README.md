@@ -15,7 +15,7 @@ Some screens reveal books one at a time; each press of next adds the next one.
 
 ## Table display (auto-playing)
 
-[ekjphd.com/English/auto](https://ekjphd.com/English/auto/) plays the same screens on its own and loops, with no presenter, styled as an open scrapbook. Press F once for fullscreen. Space or the Pause button pauses and resumes. It skips the Questions screen. Each screen pans in for 3 seconds from its own direction, adds any books or taped-in items one every 3 seconds, holds 4 seconds, then turns like a book page. Other keys and clicks still work.
+[ekjphd.com/English/auto](https://ekjphd.com/English/auto/) plays the same screens on its own and loops, with no presenter, as an open book. The left page holds the title screen; the camera pans across to the right page, where each screen pans in slightly from its own direction, adds any books or cards one every 3 seconds, holds 4 seconds, then turns on the spine. After the last screen the camera pans back to the title. Press F once for fullscreen. Space or the Pause button pauses and resumes. It skips the Questions screen.
 
 ## Files
 

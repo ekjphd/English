@@ -96,17 +96,42 @@
 
   go((parseInt(location.hash.slice(1), 10) || 1) - 1);
 
-  // Auto mode plays on its own and loops, for a table display.
-  // Each screen pans in for PAN seconds, adds its reveals every STEP seconds, holds HOLD seconds,
-  // then turns like a book page to the next. Screens with data-auto="skip" are left out.
-  // Space or the on-screen button pauses and resumes. Other keys and clicks still work.
+  // Auto mode plays on its own and loops, for a table display. The stage is an open book.
+  // The left page holds the title screen; the right page holds every other screen in turn.
+  // The camera starts on the left page, pans across to the right page, and stays there:
+  // each screen pans in slightly (PAN seconds, from its own direction), adds its reveals every
+  // STEP seconds, holds HOLD seconds, then the right page turns on the spine to the next screen.
+  // After the last screen the camera pans back to the title page and the loop starts again.
+  // Screens with data-auto="skip" are left out. Space or the on-screen button pauses and resumes.
   if (AUTO) {
-    const PAN = 3, STEP = 3, HOLD = 4, TURN = 1.2;
+    const PAN = 3, STEP = 3, HOLD = 4, TURN = 1.2, CAM = 1.8;
     document.body.classList.add('auto');
-    const playable = (n) => screens[n].dataset.auto !== 'skip';
+    const frame = document.getElementById('frame');
+    const playable = (n) => n !== 0 && screens[n].dataset.auto !== 'skip';
+    const first = screens.findIndex((s, n) => playable(n));
     let timer = null;
     let paused = false;
+    let onTitle = true;
 
+    // Build the spread: left page (a copy of the title screen) and right page (the deck).
+    const spread = document.createElement('div');
+    spread.id = 'spread';
+    const left = document.createElement('div');
+    left.className = 'leaf left';
+    const leftIn = document.createElement('div');
+    leftIn.className = 'leaf-in';
+    const title = screens[0].cloneNode(true);
+    title.classList.add('active');
+    title.removeAttribute('data-part');
+    leftIn.appendChild(title);
+    left.appendChild(leftIn);
+    const right = document.createElement('div');
+    right.className = 'leaf right';
+    frame.insertBefore(spread, deck);
+    right.appendChild(deck);
+    spread.append(left, right);
+
+    // Pause button
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.id = 'pause';
@@ -129,36 +154,60 @@
 
     // Each screen pans in from its own direction: sideways, up or down, or corner to corner.
     const PANS = [[-3, 2], [3.5, 0], [0, 3.5], [3, -3], [-3.5, 0], [0, -3.5], [-3, -3], [3, 3]];
-    const panIn = () => {
-      const s = screens[i];
-      const [px, py] = PANS[i % PANS.length];
+    const panIn = (s, k) => {
+      const [px, py] = PANS[k % PANS.length];
       s.style.setProperty('--px', px + '%');
       s.style.setProperty('--py', py + '%');
       s.classList.remove('pan');
       void s.offsetWidth; // restart the animation
       s.classList.add('pan');
     };
-    const nextScreen = () => {
-      const old = screens[i];
+    const camera = (toRight) => spread.classList.toggle('right', toRight);
+
+    const nextPlayable = () => {
       let n = i;
       do { n = (n + 1) % N; } while (!playable(n) && n !== i);
+      return n;
+    };
+    const turnTo = (n) => {
+      const old = screens[i];
       old.classList.add('turning');
       setTimeout(() => old.classList.remove('turning'), TURN * 1000 + 100);
       go(n, 0);
-      panIn();
+      panIn(screens[i], i);
     };
+    const later = (secs, fn) => { clearTimeout(timer); timer = setTimeout(fn, secs * 1000); };
+
     const tick = () => {
-      if (st < steps[i].length) go(i, st + 1);
-      else nextScreen();
+      if (onTitle) {
+        // Pan across to the right page, then start its screen.
+        onTitle = false;
+        camera(true);
+        later(CAM, () => { panIn(screens[i], i); schedule(); });
+        return;
+      }
+      if (st < steps[i].length) { go(i, st + 1); schedule(); return; }
+      const n = nextPlayable();
+      if (n <= i) {
+        // End of the loop: pan back to the title page, then reset the right page.
+        onTitle = true;
+        camera(false);
+        later(CAM, () => { go(first, 0); panIn(title, 0); schedule(); });
+        return;
+      }
+      turnTo(n);
       schedule();
     };
     function schedule() {
       clearTimeout(timer);
       if (paused) return;
-      const len = steps[i].length;
       let secs;
-      if (st < len) secs = st === 0 ? PAN : STEP;
-      else secs = len === 0 ? PAN + HOLD : HOLD;
+      if (onTitle) secs = PAN + HOLD;
+      else {
+        const len = steps[i].length;
+        if (st < len) secs = st === 0 ? PAN : STEP;
+        else secs = len === 0 ? PAN + HOLD : HOLD;
+      }
       timer = setTimeout(tick, secs * 1000);
     }
     ['keydown', 'click', 'touchend'].forEach((t) => document.addEventListener(t, () => setTimeout(schedule, 0)));
@@ -172,8 +221,19 @@
     });
 
     label();
-    if (!playable(i)) go((i + 1) % N, 0);
-    panIn();
+    // Start on the title page, unless the address names a later screen (for example #8).
+    spread.style.transition = 'none';
+    if (i > 0 && playable(i)) {
+      onTitle = false;
+      camera(true);
+      go(i, 0);
+      panIn(screens[i], i);
+    } else {
+      go(first, 0);
+      panIn(title, 0);
+    }
+    void spread.offsetWidth;
+    spread.style.transition = '';
     schedule();
   }
 })();
