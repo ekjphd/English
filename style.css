@@ -414,10 +414,7 @@ body.auto #frame { overflow: hidden; background: #3B2210; }
   height: 100%;
   perspective: calc(3200 * var(--u));
   perspective-origin: 50% 50%;
-  transition: transform 1.6s cubic-bezier(0.45, 0, 0.25, 1), opacity 0.8s ease;
 }
-#spread.right { transform: translateX(calc(-1920 * var(--u))); }
-#spread.still { transition: none; }
 #spread.fade { opacity: 0; }
 .leaf { position: absolute; top: 0; width: calc(1920 * var(--u)); height: 100%; background: var(--aged); }
 .leaf.left { left: 0; }
@@ -490,8 +487,8 @@ body.auto #deck { display: none; }
   width: calc(110 * var(--u));
   pointer-events: none;
 }
-.leaf.left::after { right: 0; background: linear-gradient(270deg, rgba(70,40,15,0.30), rgba(70,40,15,0.10) 35%, rgba(70,40,15,0)); }
-.leaf.right::after { left: 0; background: linear-gradient(90deg, rgba(70,40,15,0.30), rgba(70,40,15,0.10) 35%, rgba(70,40,15,0)); }
+.leaf.left::after { right: 0; background: linear-gradient(270deg, rgba(60,35,12,0.45), rgba(70,40,15,0.14) 30%, rgba(70,40,15,0)); }
+.leaf.right::after { left: 0; background: linear-gradient(90deg, rgba(60,35,12,0.45), rgba(70,40,15,0.14) 30%, rgba(70,40,15,0)); }
 
 /* The shelf becomes a small header: address and pause button on the right */
 body.auto #bar {
@@ -570,15 +567,7 @@ body.auto .s-beyond .item:nth-child(3) { --tilt: -0.25deg; }
 body.auto .s-beyond .item.reveal { transform: translateY(calc(-70 * var(--u))) rotate(-3deg) scale(1.04); }
 body.auto .s-beyond .item.reveal.shown { transform: rotate(var(--tilt)); }
 
-/* Slow pan: start close in, ease out to the full page, from a different direction each time */
-body.auto .screen.pan { animation: pan 3s cubic-bezier(0.25, 0.1, 0.25, 1) both; }
-@keyframes pan {
-  from { transform: scale(1.14) translate(var(--px, -3%), var(--py, 2%)); }
-  to { transform: none; }
-}
-/* Paused: freeze any pan, turn, or camera move in progress */
-body.auto.paused .screen { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-  body.auto .screen.pan { animation: none; }
-  #spread, .flip.turned { transition: none; }
+  .flip.turned { transition: none; }
+  #spread { transition: none !important; }
 }

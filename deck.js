@@ -99,7 +99,7 @@
   // Auto mode plays on its own and loops, for a table display. The screens become the pages
   // of an open book, two to a spread: the title on the first left page, screen 2 on the
   // right, then 3 and 4 on the next spread, and so on. The camera shows one page at a time.
-  // On each page: a slight pan in (PAN seconds, from its own direction), reveals every STEP
+  // On each page: the camera drifts in over the book (PAN seconds), reveals every STEP
   // seconds, a HOLD. Then the camera pans from the left page to the right page; from a right
   // page, the page turns over on the spine and the camera follows it to the next left page.
   // After the last page the book fades and opens again at the title.
@@ -132,7 +132,6 @@
       s.classList.remove('pan');
       slot[where].appendChild(s);
     };
-    const camera = (toRight) => book.classList.toggle('right', toRight);
 
     // Pausable waits
     let paused = false;
@@ -168,22 +167,25 @@
       if (e.key === ' ' && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); toggle(); }
     });
 
-    // Each page pans in from its own direction: sideways, up or down, or corner to corner.
-    const PANS = [[-3, 2], [3.5, 0], [0, 3.5], [3, -3], [-3.5, 0], [0, -3.5], [-3, -3], [3, 3]];
-    const panIn = (n) => {
-      const s = screens[n];
-      const [px, py] = PANS[n % PANS.length];
-      s.style.setProperty('--px', px + '%');
-      s.style.setProperty('--py', py + '%');
-      s.classList.remove('pan');
-      void s.offsetWidth; // restart the animation
-      s.classList.add('pan');
+    // The camera moves over the whole book. At rest it frames one page with a sliver of the
+    // facing page and the spine at the edge (REST), so the book always reads as open. Arriving
+    // on a page, it comes in slightly close (ZOOM) and off to one side, then drifts to rest,
+    // from a different direction on each page.
+    const REST = 50, ZOOM = 1.08;
+    const DRIFTS = [[-60, 35], [70, 0], [0, 40], [60, -35], [-70, 0], [0, -40], [-60, -35], [60, 35]];
+    const EASE_MOVE = 'cubic-bezier(0.45, 0, 0.25, 1)', EASE_DRIFT = 'cubic-bezier(0.25, 0.1, 0.25, 1)';
+    const cam = (side, n, start, dur, ease) => {
+      const base = side ? -(1920 - REST) : -REST;
+      const [dx, dy] = start ? DRIFTS[n % DRIFTS.length] : [0, 0];
+      book.style.transition = (dur ? `transform ${dur}s ${ease || EASE_MOVE}, ` : '') + `opacity ${FADE}s ease`;
+      book.style.transformOrigin = `calc(${side ? 2880 : 960} * var(--u)) 50%`;
+      book.style.transform = `translate(calc(${base + dx} * var(--u)), calc(${dy} * var(--u))) scale(${start ? ZOOM : 1})`;
     };
 
-    // Show one page: pan in, add its reveals, hold.
-    const readPage = async (n) => {
+    // Read one page: drift to rest, add its reveals, hold.
+    const readPage = async (n, side) => {
       go(n, 0);
-      panIn(n);
+      cam(side, n, false, PAN, EASE_DRIFT);
       const len = steps[n].length;
       if (!len) { await wait(PAN + HOLD); return; }
       await wait(PAN);
@@ -200,7 +202,7 @@
       place('right', pages[2 * k + 1]);
     };
 
-    // Turn the right page of spread k over to start spread k + 1.
+    // Turn the right page of spread k over to start spread k + 1; the camera follows it.
     const turn = async (k) => {
       const nextLeft = pages[2 * k + 2];
       const nextRight = pages[2 * k + 3];
@@ -211,7 +213,7 @@
       flip.classList.add('on');
       void flip.offsetWidth;
       flip.classList.add('turned');
-      camera(false);                         // follow the page over to the left
+      cam(0, nextLeft, true, MOVE);
       await wait(MOVE);
       place('left', undefined);
       slot.left.appendChild(slot.back.firstElementChild);
@@ -221,17 +223,18 @@
 
     const run = async (k, side) => {
       openAt(k);
-      camera(side === 1);
+      cam(side, pages[2 * k + side], true, 0);
       for (;;) {
         for (; k < spreads; k++) {
           if (side === 0) {
-            await readPage(pages[2 * k]);
-            if (pages[2 * k + 1] === undefined) break;
-            camera(true);
+            await readPage(pages[2 * k], 0);
+            const r = pages[2 * k + 1];
+            if (r === undefined) break;
+            cam(1, r, true, MOVE);           // across the spine to the right page
             await wait(MOVE);
           }
           side = 0;
-          await readPage(pages[2 * k + 1]);
+          await readPage(pages[2 * k + 1], 1);
           if (k + 1 >= spreads) break;
           await turn(k);
         }
@@ -239,7 +242,7 @@
         book.classList.add('fade');
         await wait(FADE);
         openAt(0);
-        camera(false);
+        cam(0, pages[0], true, 0);
         void book.offsetWidth;
         book.classList.remove('fade');
         await wait(FADE);
@@ -259,9 +262,6 @@
     label();
     // Start at the title, unless the address names a later screen (for example #8).
     const at = Math.max(0, pages.indexOf(i));
-    book.classList.add('still');
     run(Math.floor(at / 2), at % 2);
-    void book.offsetWidth;
-    book.classList.remove('still');
   }
 })();
