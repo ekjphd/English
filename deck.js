@@ -140,13 +140,92 @@
       if (e.key === ' ' && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); toggle(); }
     });
 
-    // Show one screen: restart its slow zoom, then add its reveals, then hold.
-    const showPage = async (n) => {
+    // Page turn. The showing screen becomes a sheet of paper made of narrow strips joined
+    // edge to edge, hinged at the left edge of the screen. Its outer edge lifts first, so the
+    // sheet bends into a rounded curl as it turns over and away, uncovering the next screen.
+    const STRIPS = 24, TURN = 2, W = 1920 / STRIPS, LEAD = 0.7;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const turner = document.createElement('div');
+    turner.id = 'turner';
+    document.getElementById('frame').appendChild(turner);
+    const shadow = document.createElement('div');
+    shadow.className = 'turn-shadow';
+    turner.appendChild(shadow);
+    const ease = (q) => (q < 0.5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2);
+    const clamp = (q) => Math.max(0, Math.min(1, q));
+    // Angle of the sheet at a point x (0 at the hinge, 1 at the outer edge) at progress p.
+    const angle = (x, p) => -180 * ease(clamp(p * (1 + LEAD) - LEAD * (1 - x)));
+
+    const pageTurn = (from, transform, done) => {
+      turner.querySelectorAll('.strip').forEach((d) => d.remove());
+      const strips = [];
+      let parent = turner;
+      for (let k = 0; k < STRIPS; k++) {
+        const strip = document.createElement('div');
+        strip.className = 'strip';
+        if (k) strip.style.left = `calc(${W} * var(--u))`;
+        const front = document.createElement('div');
+        front.className = 'face front';
+        const copy = from.cloneNode(true);
+        copy.classList.add('active');
+        copy.classList.remove('zoom');
+        copy.style.transform = transform;
+        copy.style.left = `calc(${-k * W} * var(--u))`;
+        copy.setAttribute('aria-hidden', 'true');
+        front.appendChild(copy);
+        const back = document.createElement('div');
+        back.className = 'face back';
+        strip.append(front, back);
+        parent.appendChild(strip);
+        strips.push(strip);
+        parent = strip;
+      }
+      const apply = (p) => {
+        let prev = 0;
+        strips.forEach((strip, k) => {
+          const a = angle(k / STRIPS, p);
+          strip.style.transform = `rotateY(${a - prev}deg)`;
+          // Light falls off as the paper tips toward the viewer and over.
+          const b = angle((k + 1) / STRIPS, p);
+          const lit = (x) => (Math.sin((-x * Math.PI) / 180) * 0.3).toFixed(3);
+          strip.style.setProperty('--s0', lit(a));
+          strip.style.setProperty('--s1', lit(b));
+          prev = a;
+        });
+        shadow.style.opacity = (Math.sin(Math.PI * p) * 0.5).toFixed(3);
+      };
+      apply(0);
+      turner.classList.add('on');
+      done();                                // show the next screen underneath
+      // The timer drives the turn; animation frames only draw it, so the show never stalls.
+      if (still) { turner.classList.remove('on'); return Promise.resolve(); }
+      let t = 0, last = performance.now(), live = true;
+      const tick = (now) => {
+        if (!live) return;
+        if (!paused) t += (now - last) / 1000;
+        last = now;
+        apply(Math.min(1, t / TURN));
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      return wait(TURN).then(() => {
+        live = false;
+        turner.classList.remove('on');
+        turner.querySelectorAll('.strip').forEach((d) => d.remove());
+      });
+    };
+
+    // Show one screen: turn the page over it, restart its slow zoom, add its reveals, hold.
+    const showPage = async (n, prev) => {
       const s = screens[n];
-      s.classList.remove('zoom');
-      void s.offsetWidth;
-      s.classList.add('zoom');
-      go(n, 0);
+      const start = () => {
+        s.classList.remove('zoom');
+        void s.offsetWidth;
+        s.classList.add('zoom');
+        go(n, 0);
+      };
+      if (prev === undefined) start();
+      else await pageTurn(screens[prev], getComputedStyle(screens[prev]).transform, start);
       const len = steps[n].length;
       if (!len) { await wait(SHOW + HOLD); return; }
       await wait(SHOW);
@@ -157,8 +236,9 @@
     };
 
     const run = async (j) => {
+      let prev;
       for (;;) {
-        for (; j < pages.length; j++) await showPage(pages[j]);
+        for (; j < pages.length; j++) { await showPage(pages[j], prev); prev = pages[j]; }
         j = 0;
       }
     };

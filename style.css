@@ -395,11 +395,23 @@ body.auto * { cursor: none; }
 body.auto.pointer, body.auto.pointer * { cursor: auto; }
 body.auto.pointer #pause { cursor: pointer; }
 body.auto #frame { overflow: visible; }
-body.auto .screen { transform-origin: 50% 50%; transition: opacity 1s ease, visibility 0s linear 1s; }
-body.auto .screen.active { transition-delay: 0s; }
+body.auto .screen { transform-origin: 50% 50%; transition: none; }
 body.auto .screen.zoom { animation: zoomIn 16s ease-out forwards; }
 body.auto.paused .screen.zoom { animation-play-state: paused; }
 @keyframes zoomIn { from { transform: scale(1); } to { transform: scale(1.06); } }
+
+/* The page turn: a sheet of narrow strips that bends into a rounded curl (see deck.js). */
+body.auto { overflow: hidden; }
+#turner { position: absolute; inset: 0; z-index: 4; display: none; pointer-events: none; perspective: calc(3200 * var(--u)); perspective-origin: 50% -40%; }
+#turner.on { display: block; }
+#turner .turn-shadow { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(60,40,15,0.35), rgba(60,40,15,0.08) 60%, rgba(60,40,15,0)); opacity: 0; }
+#turner .strip { position: absolute; top: 0; left: 0; width: calc(80 * var(--u)); height: calc(1080 * var(--u)); transform-origin: 0 50%; transform-style: preserve-3d; }
+#turner .face { position: absolute; top: 0; left: 0; bottom: 0; width: calc(80 * var(--u) + 1px); overflow: hidden; backface-visibility: hidden; background: var(--paper); }
+#turner .face.back { transform: rotateY(180deg); background: #F2EADA; }
+#turner .face::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(58,36,16,var(--s0,0)), rgba(58,36,16,var(--s1,0))); }
+#turner .face.back::after { background: linear-gradient(270deg, rgba(58,36,16,var(--s0,0)), rgba(58,36,16,var(--s1,0))); }
+#turner .face .screen { right: auto; width: calc(1920 * var(--u)); opacity: 1; visibility: visible; transition: none; animation: none; }
+#turner .face .screen .reveal { transition: none; }
 
 /* The shelf becomes a small header: address and pause button on the right */
 body.auto #bar {
