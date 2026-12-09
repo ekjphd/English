@@ -9,6 +9,7 @@
   --paper: #FBF7EE;
   --wood: #8B5A2B;
   --wood-dark: #5A3517;
+  --black: #111111;
   --yellow: #F2B632;
   --green: #4F8A3E;
   --red: #C63D2B;
@@ -114,8 +115,8 @@ h2 {
 }
 h3 { font-size: calc(64 * var(--u)); line-height: 1.1; }
 p { margin: 0; font-size: var(--body); line-height: 1.28; }
-.tagline { font-family: var(--hand); color: var(--wood-dark); font-size: calc(72 * var(--u)); line-height: 1.6; }
-.url { font-weight: 600; color: var(--wood-dark); font-size: var(--min); }
+.tagline { font-family: var(--hand); color: var(--black); font-size: calc(72 * var(--u)); line-height: 1.6; }
+.url { font-weight: 600; color: var(--black); font-size: var(--min); }
 
 /* ---------- Printed photos: always shown whole ---------- */
 .photo {
@@ -246,7 +247,7 @@ p { margin: 0; font-size: var(--body); line-height: 1.28; }
   font-weight: 700;
   font-size: var(--min);
   letter-spacing: 0.04em;
-  color: var(--wood-dark);
+  color: var(--black);
 }
 .major-text { min-height: 0; display: flex; flex-direction: column; }
 .major-text { justify-content: center; }
@@ -259,7 +260,7 @@ p { margin: 0; font-size: var(--body); line-height: 1.28; }
 .course { margin: 0; min-height: 0; display: grid; grid-template-rows: 1fr auto; gap: calc(24 * var(--u)); }
 .course .photo { min-height: 0; height: 100%; }
 .course figcaption { display: flex; flex-direction: column; align-items: center; text-align: center; gap: calc(6 * var(--u)); }
-.course .code { font-family: var(--type); font-size: calc(56 * var(--u)); color: var(--wood-dark); }
+.course .code { font-family: var(--type); font-size: calc(56 * var(--u)); color: var(--black); }
 .course .ctitle { font-family: var(--sans); font-weight: 600; font-size: var(--body); line-height: 1.2; color: var(--navy); }
 
 /* ---------- 6: minors ---------- */
@@ -331,7 +332,7 @@ p { margin: 0; font-size: var(--body); line-height: 1.28; }
 
 /* ---------- 10: calendar ---------- */
 .s-calendar h2 { margin-bottom: calc(10 * var(--u)); }
-.s-calendar .sub { font-size: var(--body); font-weight: 600; color: var(--wood-dark); margin-bottom: calc(36 * var(--u)); }
+.s-calendar .sub { font-size: var(--body); font-weight: 600; color: var(--black); margin-bottom: calc(36 * var(--u)); }
 .cal { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr auto; gap: calc(50 * var(--u)); align-items: start; }
 .cal-card { background: #fff; box-shadow: 0 calc(6 * var(--u)) calc(24 * var(--u)) rgba(60,40,20,0.18); }
 .cal-card h3 {
@@ -403,7 +404,8 @@ body.auto {
     radial-gradient(circle at 62% 93%, rgba(160,120,60,0.06) 0, rgba(160,120,60,0) calc(40 * var(--u))),
     #F8F1E1;
 }
-body.auto #frame { overflow: hidden; background: #E4D6B8; }
+/* The table version fills the whole screen: no side bars. Extra width or height shows more of the book. */
+body.auto #frame { left: 0; top: 0; width: 100vw; height: 100vh; transform: none; overflow: hidden; background: #E4D6B8; }
 
 /* The book: two pages side by side; the camera shows one page at a time. */
 #spread {
@@ -411,7 +413,7 @@ body.auto #frame { overflow: hidden; background: #E4D6B8; }
   top: 0;
   left: 0;
   width: calc(3840 * var(--u));
-  height: 100%;
+  height: calc(1080 * var(--u));
   perspective: calc(3200 * var(--u));
   perspective-origin: 50% 50%;
 }
@@ -454,27 +456,10 @@ body.auto #deck { display: none; }
 .flip.turned .face.back .slot::after { opacity: 0; transition-delay: 0.8s; }
 
 /* Page edges on the outer sides; a little uneven. No cover border, so the whole page shows. */
-.leaf::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 7;
-  pointer-events: none;
-  border: 0;
-  box-shadow:
-    inset 0 0 0 calc(2 * var(--u)) #EEE3C9,
-    inset calc(1 * var(--u)) calc(4 * var(--u)) 0 0 #CDBB95,
-    inset 0 calc(-5 * var(--u)) 0 0 #C9B690,
-    inset 0 0 0 calc(6 * var(--u)) #EADCBD,
-    inset calc(-2 * var(--u)) calc(8 * var(--u)) 0 0 #C4B08A,
-    inset 0 calc(-9 * var(--u)) 0 0 #E7D8B6,
-    inset 0 0 0 calc(10 * var(--u)) #CBB892,
-    inset 0 0 calc(40 * var(--u)) calc(6 * var(--u)) rgba(120,80,30,0.16);
-}
-.leaf.left::before { border-radius: calc(6 * var(--u)) 0 0 calc(6 * var(--u)); }
-.leaf.right::before { border-radius: 0 calc(6 * var(--u)) calc(6 * var(--u)) 0; }
+/* No drawn edges or frame: the paper runs to its own edge, with a soft shadow on the table. */
+.leaf::before { content: none; }
+.leaf { box-shadow: 0 0 calc(30 * var(--u)) rgba(70,45,15,0.25); }
 /* The turning page is paper only. */
-.flip .face::before { border-color: transparent; }
 .flip .face { clip-path: none; }
 /* The spine: pages curve down into the binding */
 .leaf::after {
@@ -506,7 +491,7 @@ body.auto .site-url {
   padding: 0;
   font-family: var(--type);
   font-weight: 400;
-  color: var(--wood-dark);
+  color: var(--black);
 }
 #pause {
   font-family: var(--sans);
@@ -517,7 +502,7 @@ body.auto .site-url {
   border: 0;
   border-radius: calc(8 * var(--u));
   background: #EFE3C8;
-  color: var(--wood-dark);
+  color: var(--black);
   white-space: nowrap;
 }
 body.auto.paused #pause { background: var(--yellow); color: var(--ink); }

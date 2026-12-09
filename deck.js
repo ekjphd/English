@@ -178,7 +178,8 @@
       const [dx, dy] = start ? DRIFTS[n % DRIFTS.length] : [0, 0];
       book.style.transition = (dur ? `transform ${dur}s ${ease || EASE_MOVE}, ` : '') + `opacity ${FADE}s ease`;
       book.style.transformOrigin = `calc(${side ? 2880 : 960} * var(--u)) 50%`;
-      book.style.transform = `translate(calc(${base + dx} * var(--u)), calc(${dy} * var(--u))) scale(${start ? ZOOM : 1})`;
+      // Center the page in the screen, whatever its shape.
+      book.style.transform = `translate(calc(${base + dx} * var(--u) + (100vw - 1920 * var(--u)) / 2), calc(${dy} * var(--u) + (100vh - 1080 * var(--u)) / 2)) scale(${start ? ZOOM : 1})`;
     };
 
     // Read one page: drift to rest, add its reveals, hold.
