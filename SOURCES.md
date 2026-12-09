@@ -38,12 +38,14 @@ All images are in `assets/` and were provided by the presenter.
 - "read accurately, write clearly, and think analytically": https://cah.ucf.edu/english/ (english.ucf.edu redirects here)
 - "critical thinking, close reading, and a human-centered perspective" in an age of AI: the previous English at UCF site, https://ekjphd.com/English/
 
-## 8. Beyond the classroom: publish and edit
+## 8. Beyond the classroom: write and edit
 - The Cypress Dome, "The University of Central Florida's Undergraduate Literary Journal": https://cah.ucf.edu/cypressdome/
 - Edited by "a selected editorial team of students"; submissions from undergraduate students: https://cah.ucf.edu/cypressdome/about/
 - The Florida Review, UCF's "national/international print literary magazine"; CRW 4724 internship: https://cah.ucf.edu/floridareview/about/for-students/ (the address https://floridareview.cah.ucf.edu/about/for-students/ redirects here)
 - In print since 1972: https://cah.ucf.edu/floridareview/about/mission/
-- Images: `assets/cypress-dome-students.jpg`, `assets/creative-writing-manuscript.jpg`
+- Future Technical Communicators (FTC), a UCF student organization with technical writing workshops and a mentoring program: https://cah.ucf.edu/english/undergraduate/organizations/
+- FTC "Registered Student Organization," open to students from all majors (QR code target): https://futuretechnicalcommunicators.com/
+- Images: `assets/cypress-dome-students.jpg`, `assets/creative-writing-manuscript.jpg`, `assets/dec-computers.jpg`
 
 ## 9. Beyond the classroom: community
 - Writers in the Sun, "nationally-acclaimed authors," typically two each fall and spring: https://cah.ucf.edu/cypressdome/writers-in-the-sun/
