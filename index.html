@@ -12,7 +12,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 </head>
 <body>
-<!-- Keys: space, right arrow, or click: next. Left arrow: back. F: fullscreen. -->
+<!-- Keys: space, right arrow, or click: next. Left arrow: back. F: fullscreen. Auto-playing version: auto/ -->
 <div id="frame">
 <header id="bar"><nav id="tabs" aria-label="Sections"></nav></header>
 
@@ -60,7 +60,13 @@
     </div>
     <div class="major-text">
       <p class="lead">On campus or fully online</p>
-      <p class="reveal" data-step="4">Love all three? We are developing a fourth track, Comprehensive English, planned to begin in the 2028-29 cycle.</p>
+      <div class="page">
+        <div class="desc first"><p>Three tracks, one major.</p></div>
+        <div class="desc reveal" data-step="1" style="--c:#F2B632"><h3>Creative Writing</h3><p>Read and write fiction, poetry, and nonfiction, and learn the craft by studying your own work closely.</p></div>
+        <div class="desc reveal" data-step="2" style="--c:#4F8A3E"><h3>Literature</h3><p>Read discerningly, think critically, and write clearly about texts in their historical, cultural, and theoretical contexts.</p></div>
+        <div class="desc reveal" data-step="3" style="--c:#C63D2B"><h3>Technical Communication</h3><p>Create written, spoken, and visual work for business and science, using current software and hardware.</p></div>
+        <div class="desc reveal" data-step="4" style="--c:var(--wood)"><h3>Comprehensive English</h3><p>Love all three? We are developing a fourth track, planned to begin in the 2028-29 cycle.</p></div>
+      </div>
     </div>
   </div>
 </section>
@@ -145,7 +151,7 @@
 </section>
 
 <!-- 8 -->
-<section class="screen s-beyond" data-part="Get Involved" aria-label="Screen 8: Beyond the classroom: write and edit">
+<section class="screen s-beyond" data-dwell="20" data-part="Get Involved" aria-label="Screen 8: Beyond the classroom: write and edit">
   <h2>Beyond the classroom: write and edit</h2>
   <div class="items three">
     <div class="item">
@@ -176,7 +182,7 @@
 </section>
 
 <!-- 9 -->
-<section class="screen s-beyond" aria-label="Screen 9: Beyond the classroom: community">
+<section class="screen s-beyond" data-dwell="20" aria-label="Screen 9: Beyond the classroom: community">
   <h2>Beyond the classroom: community</h2>
   <div class="items three">
     <div class="item">
@@ -207,7 +213,7 @@
 </section>
 
 <!-- 10 -->
-<section class="screen s-calendar" data-part="Next Steps" aria-label="Screen 10: Mark your calendar">
+<section class="screen s-calendar" data-dwell="18" data-part="Next Steps" aria-label="Screen 10: Mark your calendar">
   <h2>Mark your calendar</h2>
   <p class="sub">First-year applicants</p>
   <div class="cal">
@@ -235,12 +241,12 @@
 </section>
 
 <!-- 11 -->
-<section class="screen s-questions" aria-label="Screen 11: Questions?">
+<section class="screen s-questions" data-auto="skip" aria-label="Screen 11: Questions?">
   <h2 class="huge">Questions?</h2>
 </section>
 
 <!-- 12 -->
-<section class="screen s-next" aria-label="Screen 12: Next steps">
+<section class="screen s-next" data-dwell="18" aria-label="Screen 12: Next steps">
   <h2>Next steps</h2>
   <div class="next">
     <figure class="photo"><img src="assets/library-students-walking.jpg" alt="Students walk and talk along a sunny path between palm trees and a glass building on UCF's campus"></figure>
@@ -264,7 +270,7 @@
 </section>
 
 <!-- 13 -->
-<section class="screen s-contact" aria-label="Screen 13: Stay in touch">
+<section class="screen s-contact" data-dwell="15" aria-label="Screen 13: Stay in touch">
   <h2>Stay in touch</h2>
   <figure class="photo wide"><img src="assets/english-advising-1.jpg" alt="A faculty member and a student smile at each other across a desk during a conversation"></figure>
   <div class="cards">

@@ -246,9 +246,9 @@ p { margin: 0; font-size: var(--body); line-height: 1.28; }
   letter-spacing: 0.04em;
   color: var(--wood-dark);
 }
-.major-text { align-self: center; display: flex; flex-direction: column; gap: calc(50 * var(--u)); }
+.major-text { align-self: stretch; display: flex; flex-direction: column; gap: calc(36 * var(--u)); }
+.major-text .page { flex: 1; }
 .major-text .lead { font-family: var(--type); font-size: calc(72 * var(--u)); color: var(--navy); line-height: 1.15; }
-.major-text p.reveal { font-size: var(--body); line-height: 1.3; padding: calc(30 * var(--u)) calc(40 * var(--u)); background: #fff; box-shadow: 0 calc(6 * var(--u)) calc(20 * var(--u)) rgba(60,40,20,0.15); }
 
 /* ---------- 4 and 5: courses ---------- */
 .courses { flex: 1; min-height: 0; display: grid; gap: calc(50 * var(--u)); }
@@ -366,3 +366,6 @@ p { margin: 0; font-size: var(--body); line-height: 1.28; }
 @media (prefers-reduced-motion: reduce) {
   .screen, .reveal { transition: none !important; transform: none !important; }
 }
+
+/* Auto mode: no pointer over the display */
+body.auto, body.auto * { cursor: none; }

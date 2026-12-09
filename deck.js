@@ -2,6 +2,7 @@
 // Space, right arrow, or click: next. Left arrow: back. F: fullscreen.
 // Screens are section.screen elements. data-part on a screen starts a section tab.
 // .reveal elements appear one click at a time (see data-step below).
+// Auto mode: see the end of this file.
 (function () {
   const SITE = 'ekjphd.com/English';
   const deck = document.getElementById('deck');
@@ -49,7 +50,7 @@
     let cur = -1;
     parts.forEach((p, k) => { if (p.n <= i) cur = k; });
     Array.from(tabs.children).forEach((b, k) => b.classList.toggle('on', k === cur));
-    if (history.replaceState) history.replaceState(null, '', '#' + (i + 1));
+    if (history.replaceState) history.replaceState(null, '', location.pathname + location.search + '#' + (i + 1));
   }
   const next = () => (st < steps[i].length ? go(i, st + 1) : go(i + 1, 0));
   const prev = () => (st > 0 ? go(i, st - 1) : go(i - 1, i > 0 ? steps[i - 1].length : 0));
@@ -87,4 +88,34 @@
   });
 
   go((parseInt(location.hash.slice(1), 10) || 1) - 1);
+
+  // Auto mode (ekjphd.com/English/auto, or ?auto): plays on its own and loops, for a table display.
+  // Each reveal step holds STEP seconds; a finished screen holds data-dwell seconds (default DWELL).
+  // Screens with data-auto="skip" are left out. Keys and clicks still work and restart the timer.
+  const AUTO = window.DECK_AUTO || /[?&]auto\b/.test(location.search);
+  if (AUTO) {
+    const STEP = 5, DWELL = 12;
+    document.body.classList.add('auto');
+    const playable = (n) => screens[n].dataset.auto !== 'skip';
+    let timer = null;
+    const nextScreen = () => {
+      let n = i;
+      do { n = (n + 1) % N; } while (!playable(n) && n !== i);
+      go(n, 0);
+    };
+    const tick = () => {
+      if (st < steps[i].length) go(i, st + 1);
+      else nextScreen();
+      schedule();
+    };
+    const schedule = () => {
+      clearTimeout(timer);
+      const done = st >= steps[i].length;
+      const secs = done ? Number(screens[i].dataset.dwell) || DWELL : STEP;
+      timer = setTimeout(tick, secs * 1000);
+    };
+    ['keydown', 'click', 'touchend'].forEach((t) => document.addEventListener(t, () => setTimeout(schedule, 0)));
+    if (!playable(i)) nextScreen();
+    schedule();
+  }
 })();

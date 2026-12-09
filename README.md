@@ -13,10 +13,15 @@ Open the site in a browser.
 
 Some screens reveal books one at a time; each press of next adds the next one.
 
+## Table display (auto-playing)
+
+[ekjphd.com/English/auto](https://ekjphd.com/English/auto/) plays the same screens on its own and loops, with no presenter. Press F once for fullscreen. It skips the Questions screen. Each reveal holds 5 seconds and each finished screen holds 12 seconds, or the number of seconds in that screen's `data-dwell`. Keys and clicks still work; the timer restarts after each one.
+
 ## Files
 
 - `index.html`: the 14 screens
-- `deck.js`: navigation, section tabs, reveals, and QR codes
+- `deck.js`: navigation, section tabs, reveals, QR codes, and auto mode
+- `auto/index.html`: loads `index.html` in auto mode, so screens are edited in one place
 - `style.css`: the look, using the colors and fonts of the English at UCF site
 - `assets/`: images and the favicon
 - `SOURCES.md`: the source of every fact and image, by screen

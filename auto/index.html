@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>English at UCF</title>
+<base href="../">
+</head>
+<body>
+<!-- Auto-playing version of the presentation for a table display. It loads ../index.html
+     and runs it in auto mode, so the screens never need to be edited in two places. -->
+<script>
+fetch('index.html', { cache: 'no-cache' })
+  .then(function (r) { return r.text(); })
+  .then(function (html) {
+    html = html.replace('<head>', '<head><base href="../"><script>window.DECK_AUTO = true;<\/script>');
+    document.open();
+    document.write(html);
+    document.close();
+  })
+  .catch(function () { location.replace('../?auto'); });
+</script>
+</body>
+</html>
