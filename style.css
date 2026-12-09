@@ -405,20 +405,56 @@ body.auto {
 }
 body.auto #frame { overflow: hidden; background: #3B2210; }
 
+/* The book: two pages side by side; the camera shows one page at a time. */
 #spread {
   position: absolute;
   top: 0;
   left: 0;
   width: calc(3840 * var(--u));
   height: 100%;
-  transition: transform 1.8s cubic-bezier(0.45, 0, 0.25, 1);
+  perspective: calc(3200 * var(--u));
+  perspective-origin: 50% 50%;
+  transition: transform 1.6s cubic-bezier(0.45, 0, 0.25, 1), opacity 0.8s ease;
 }
 #spread.right { transform: translateX(calc(-1920 * var(--u))); }
+#spread.still { transition: none; }
+#spread.fade { opacity: 0; }
 .leaf { position: absolute; top: 0; width: calc(1920 * var(--u)); height: 100%; background: var(--aged); }
 .leaf.left { left: 0; }
 .leaf.right { left: calc(1920 * var(--u)); }
-.leaf-in { position: absolute; left: 0; right: 0; top: calc(86 * var(--u)); bottom: 0; }
-.leaf-in .screen { opacity: 1; visibility: visible; }
+.slot { position: absolute; left: 0; right: 0; top: calc(86 * var(--u)); bottom: 0; overflow: hidden; }
+.slot .screen { opacity: 1 !important; visibility: visible !important; }
+body.auto #deck { display: none; }
+
+/* The turning page: front is the right page, back is the next left page. It swings on the spine. */
+.flip {
+  position: absolute;
+  top: 0;
+  left: calc(1920 * var(--u));
+  width: calc(1920 * var(--u));
+  height: 100%;
+  z-index: 5;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  visibility: hidden;
+}
+.flip.on { visibility: visible; }
+.flip.turned { transform: rotateY(-180deg); transition: transform 1.6s cubic-bezier(0.45, 0, 0.25, 1); }
+.flip .face { left: 0; backface-visibility: hidden; }
+.flip .face.back { transform: rotateY(180deg); }
+/* Shade on the turning page as it lifts */
+.flip .face .slot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.flip .face.front .slot::after { background: linear-gradient(to left, rgba(90,53,23,0.35), rgba(90,53,23,0)); }
+.flip .face.back .slot::after { background: linear-gradient(to right, rgba(90,53,23,0.35), rgba(90,53,23,0)); opacity: 1; }
+.flip.turned .face.front .slot::after { opacity: 1; }
+.flip.turned .face.back .slot::after { opacity: 0; transition-delay: 0.8s; }
 
 /* Cover and page edges on the outer sides; the edges are a little uneven. */
 .leaf::before {
@@ -440,6 +476,10 @@ body.auto #frame { overflow: hidden; background: #3B2210; }
 }
 .leaf.left::before { border-right: 0; border-radius: calc(12 * var(--u)) 0 0 calc(12 * var(--u)); }
 .leaf.right::before { border-left: 0; border-radius: 0 calc(12 * var(--u)) calc(12 * var(--u)) 0; }
+/* The turning page is paper only: the cover stays put underneath. */
+.flip .face::before { border-color: transparent; }
+.flip .face.front { clip-path: inset(calc(16 * var(--u)) calc(16 * var(--u)) calc(16 * var(--u)) 0); }
+.flip .face.back { clip-path: inset(calc(16 * var(--u)) 0 calc(16 * var(--u)) calc(16 * var(--u))); }
 /* The spine: pages curve down into the binding */
 .leaf::after {
   content: "";
@@ -486,7 +526,6 @@ body.auto .site-url {
 }
 body.auto.paused #pause { background: var(--yellow); color: var(--ink); }
 
-body.auto #deck { overflow: hidden; perspective: calc(2600 * var(--u)); }
 body.auto .screen { background: transparent; transition: none; }
 
 /* Photos: a white border that stands off the page */
@@ -537,35 +576,9 @@ body.auto .screen.pan { animation: pan 3s cubic-bezier(0.25, 0.1, 0.25, 1) both;
   from { transform: scale(1.14) translate(var(--px, -3%), var(--py, 2%)); }
   to { transform: none; }
 }
-/* Page turn: the right page swings over on the spine at its left edge. */
-body.auto .screen.turning {
-  opacity: 1;
-  visibility: visible;
-  z-index: 2;
-  background: var(--aged);
-  transform-origin: left center;
-  animation: turn 1.2s cubic-bezier(0.55, 0, 0.75, 0.4) forwards;
-  box-shadow: calc(-10 * var(--u)) 0 calc(40 * var(--u)) rgba(60, 40, 20, 0.35);
-}
-body.auto .screen.turning::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to left, rgba(90, 53, 23, 0.45), rgba(90, 53, 23, 0));
-  animation: shade 1.2s ease-in forwards;
-  pointer-events: none;
-}
-@keyframes turn {
-  from { transform: rotateY(0); }
-  to { transform: rotateY(-100deg); }
-}
-@keyframes shade {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
 /* Paused: freeze any pan, turn, or camera move in progress */
-body.auto.paused .screen, body.auto.paused .screen::after { animation-play-state: paused; }
+body.auto.paused .screen { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-  body.auto .screen.pan, body.auto .screen.turning, body.auto .screen.turning::after { animation: none; }
-  #spread { transition: none; }
+  body.auto .screen.pan { animation: none; }
+  #spread, .flip.turned { transition: none; }
 }
