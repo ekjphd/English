@@ -385,8 +385,8 @@ p { margin: 0; font-size: var(--body); line-height: 1.28; }
 .page:has(.desc.shown) .desc.first { display: none; }
 
 /* ======================================================================
-   Auto mode (table display): each screen fills the screen and zooms in
-   slowly, then fades to the next. The page color runs to the screen edges,
+   Auto mode (table display): each screen fills the screen and pans
+   slowly from left to right, then the page turns. The page color runs to the screen edges,
    so there is no border on any screen shape.
    Photos have white borders that stand off the page; cards sit on it.
    ====================================================================== */
@@ -396,9 +396,10 @@ body.auto.pointer, body.auto.pointer * { cursor: auto; }
 body.auto.pointer #pause { cursor: pointer; }
 body.auto #frame { overflow: visible; }
 body.auto .screen { transform-origin: 50% 50%; transition: none; }
-body.auto .screen.zoom { animation: zoomIn 16s ease-out forwards; }
+body.auto .screen.zoom { animation: panSide 16s ease-in-out forwards; }
 body.auto.paused .screen.zoom { animation-play-state: paused; }
-@keyframes zoomIn { from { transform: scale(1); } to { transform: scale(1.06); } }
+/* A slow, slight pan: the view drifts from left to right. */
+@keyframes panSide { from { transform: translateX(calc(30 * var(--u))); } to { transform: translateX(calc(-30 * var(--u))); } }
 
 /* The page turn: a sheet of narrow strips that bends into a rounded curl (see deck.js). */
 body.auto { overflow: hidden; }

@@ -97,7 +97,7 @@
   go((parseInt(location.hash.slice(1), 10) || 1) - 1);
 
   // Auto mode plays on its own and loops, for a table display. Each screen fills the screen
-  // and zooms in slowly while it shows. Reveals come every STEP seconds after the first SHOW
+  // and pans slowly and slightly from left to right while it shows. Reveals come every STEP seconds after the first SHOW
   // seconds, and the screen holds HOLD seconds before fading to the next. After the last
   // screen it starts again at the title. Screens with data-auto="skip" are left out.
   // Space or the on-screen button pauses and resumes.
