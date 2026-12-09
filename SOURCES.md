@@ -14,7 +14,8 @@ All images are in `assets/` and were provided by the presenter.
 - Images: `assets/spirit-splash-crowd-surf-2024.jpg`, `assets/trevor-colbourn-hall.jpg`, `assets/student-union.jpg`
 
 ## 3. English, B.A.
-- Creative Writing, Literature, and Technical Communication tracks, with the track descriptions the on-screen definitions are drawn from: https://cah.ucf.edu/english/undergraduate/
+- Creative Writing and Literature track bullet points, drawn from the track descriptions: https://cah.ucf.edu/english/undergraduate/
+- Technical Communication track bullet points: shortened from a track description provided by the presenter
 - On campus or fully online through UCF Online: track details on the previous English at UCF site (in the repository history)
 - Comprehensive English track, in development for the 2028-29 cycle: provided by the presenter
 

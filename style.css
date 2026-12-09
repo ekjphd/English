@@ -224,7 +224,9 @@ p { margin: 0; font-size: var(--body); line-height: 1.28; }
 }
 
 /* ---------- 3: the major ---------- */
-.major { flex: 1; min-height: 0; display: grid; grid-template-columns: calc(900 * var(--u)) 1fr; gap: calc(80 * var(--u)); align-items: end; }
+.major { flex: 1; min-height: 0; display: grid; grid-template-columns: calc(840 * var(--u)) 1fr; grid-template-rows: minmax(0, 1fr); gap: calc(60 * var(--u)); margin-top: calc(30 * var(--u)); }
+.s-major .lead { position: absolute; top: calc(44 * var(--u)); right: calc(80 * var(--u)); }
+.nowrap { white-space: nowrap; }
 .major .book { min-height: calc(120 * var(--u)); }
 .major .book .label { font-size: calc(60 * var(--u)); }
 .major .book:nth-child(1) { width: 92%; }
@@ -246,9 +248,9 @@ p { margin: 0; font-size: var(--body); line-height: 1.28; }
   letter-spacing: 0.04em;
   color: var(--wood-dark);
 }
-.major-text { align-self: stretch; display: flex; flex-direction: column; gap: calc(36 * var(--u)); }
-.major-text .page { flex: 1; }
-.major-text .lead { font-family: var(--type); font-size: calc(72 * var(--u)); color: var(--navy); line-height: 1.15; }
+.major-text { min-height: 0; display: flex; flex-direction: column; }
+.major-text .page { flex: 1; min-height: 0; overflow: hidden; }
+.s-major .lead { font-family: var(--type); font-size: calc(72 * var(--u)); color: var(--navy); line-height: 1.15; }
 
 /* ---------- 4 and 5: courses ---------- */
 .courses { flex: 1; min-height: 0; display: grid; gap: calc(50 * var(--u)); }
@@ -273,6 +275,7 @@ p { margin: 0; font-size: var(--body); line-height: 1.28; }
 }
 /* All descriptions share one spot; the newest one covers the ones before it. */
 .page .desc {
+  position: relative;
   grid-area: 1 / 1;
   padding: calc(34 * var(--u)) calc(46 * var(--u));
   background: #fff;
@@ -406,3 +409,8 @@ body.auto .screen.turning::after {
 @media (prefers-reduced-motion: reduce) {
   body.auto .screen.pan, body.auto .screen.turning, body.auto .screen.turning::after { animation: none; }
 }
+
+/* Track bullet points (screen 3) */
+.page .desc ul.points { list-style: none; display: flex; flex-direction: column; gap: calc(14 * var(--u)); }
+.page .desc ul.points li { position: relative; padding-left: calc(44 * var(--u)); font-size: calc(50 * var(--u)); line-height: 1.22; }
+.page .desc ul.points li::before { content: ""; position: absolute; left: 0; top: 0.42em; width: calc(20 * var(--u)); height: calc(20 * var(--u)); background: var(--c, var(--wood)); border-radius: 50%; }
