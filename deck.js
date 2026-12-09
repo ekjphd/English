@@ -96,16 +96,15 @@
 
   go((parseInt(location.hash.slice(1), 10) || 1) - 1);
 
-  // Auto mode plays on its own and loops, for a table display. The screens become the pages
-  // of an open book, two to a spread: the title on the first left page, screen 2 on the
-  // right, then 3 and 4 on the next spread, and so on. The camera shows one page at a time.
-  // On each page: the camera drifts in over the book (PAN seconds), reveals every STEP
-  // seconds, a HOLD. Then the camera pans from the left page to the right page; from a right
-  // page, the page turns over on the spine and the camera follows it to the next left page.
-  // After the last page the book fades and opens again at the title.
+  // Auto mode plays on its own and loops, for a table display, as an open book.
+  // The title is on the left page and the first screen on the right. The camera starts on the
+  // title, pans slowly across the spine once, and then stays on the right page: each later
+  // screen is revealed by turning the page. On each page the camera drifts in over the book
+  // (PAN seconds), reveals come every STEP seconds, and the page holds HOLD seconds.
+  // After the last screen the book fades and opens again at the title.
   // Screens with data-auto="skip" are left out. Space or the on-screen button pauses and resumes.
   if (AUTO) {
-    const PAN = 3, STEP = 3, HOLD = 4, MOVE = 1.6, FADE = 0.8;
+    const PAN = 3, STEP = 3, HOLD = 4, MOVE = 1.6, ACROSS = 3.5, FADE = 0.8;
     document.body.classList.add('auto');
     const frame = document.getElementById('frame');
     const pages = screens.map((s, n) => n).filter((n) => screens[n].dataset.auto !== 'skip');
@@ -195,59 +194,56 @@
       }
     };
 
-    // Lay out spread k with nothing turning.
-    const openAt = (k) => {
+    // Open the book at its first spread: the title on the left, the first screen on the right.
+    // Starting partway (for testing, like #8): a blank left page and that screen on the right.
+    const openAt = (j) => {
       place('front'); place('back');
-      place('left', pages[2 * k]);
-      place('right', pages[2 * k + 1]);
+      place('left', j <= 1 ? pages[0] : undefined);
+      place('right', pages[Math.max(1, j)]);
     };
 
-    // Turn the right page of spread k over to start spread k + 1; the camera follows it.
-    const turn = async (k) => {
-      const nextLeft = pages[2 * k + 2];
-      const nextRight = pages[2 * k + 3];
+    // Turn the right page over to reveal screen n beneath it. The back of the turned page is
+    // blank and lands on the left page. The camera stays on the right page.
+    const turnTo = async (n) => {
       const cur = slot.right.firstElementChild;
-      slot.front.appendChild(cur);           // the page being turned, front side
-      place('back', nextLeft);               // its back side, the next left page
-      place('right', nextRight);             // revealed underneath
+      slot.front.appendChild(cur);           // the page being turned
+      place('back');                         // its back is blank paper
+      place('right', n);                     // revealed underneath
       flip.classList.add('on');
       void flip.offsetWidth;
       flip.classList.add('turned');
-      cam(0, nextLeft, true, MOVE);
+      cam(1, n, true, MOVE);                 // settle in for the new page
       await wait(MOVE);
-      place('left', undefined);
-      slot.left.appendChild(slot.back.firstElementChild);
+      place('left');                         // the turned page now covers the left side
       park(cur);
       flip.classList.remove('on', 'turned');
     };
 
-    const run = async (k, side) => {
-      openAt(k);
-      cam(side, pages[2 * k + side], true, 0);
+    const run = async (j) => {
       for (;;) {
-        for (; k < spreads; k++) {
-          if (side === 0) {
-            await readPage(pages[2 * k], 0);
-            const r = pages[2 * k + 1];
-            if (r === undefined) break;
-            cam(1, r, true, MOVE);           // across the spine to the right page
-            await wait(MOVE);
-          }
-          side = 0;
-          await readPage(pages[2 * k + 1], 1);
-          if (k + 1 >= spreads) break;
-          await turn(k);
+        openAt(j);
+        if (j === 0) {
+          cam(0, pages[0], true, 0);
+          await readPage(pages[0], 0);       // the title, on the left page
+          j = 1;
+          cam(1, pages[1], true, ACROSS);    // the one slow pan, across to the right page
+          await wait(ACROSS);
+        } else cam(1, pages[j], true, 0);
+        for (;;) {
+          await readPage(pages[j], 1);
+          if (j + 1 >= pages.length) break;
+          j += 1;
+          await turnTo(pages[j]);
         }
         // End of the book: fade, then open again at the title.
         book.classList.add('fade');
         await wait(FADE);
+        j = 0;
         openAt(0);
         cam(0, pages[0], true, 0);
         void book.offsetWidth;
         book.classList.remove('fade');
         await wait(FADE);
-        k = 0;
-        side = 0;
       }
     };
 
@@ -262,6 +258,6 @@
     label();
     // Start at the title, unless the address names a later screen (for example #8).
     const at = Math.max(0, pages.indexOf(i));
-    run(Math.floor(at / 2), at % 2);
+    run(at);
   }
 })();
