@@ -17,7 +17,6 @@ All images are in `assets/` and were provided by the presenter.
 - Creative Writing and Literature track bullet points, drawn from the track descriptions: https://cah.ucf.edu/english/undergraduate/
 - Technical Communication track bullet points: shortened from a track description provided by the presenter
 - On campus or fully online through UCF Online: track details on the previous English at UCF site (in the repository history)
-- Comprehensive English track, in development for the 2028-29 cycle: provided by the presenter
 
 ## 4. Take a closer look
 - Course codes and titles from the previous English at UCF site, drawn from https://cah.ucf.edu/english/courses/
